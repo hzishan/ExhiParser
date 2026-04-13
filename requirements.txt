@@ -1,0 +1,9 @@
+anthropic==0.94.0
+fastapi==0.135.3
+fitz==0.0.1.dev2
+httpx==0.28.1
+openai==2.31.0
+protobuf==7.34.1
+pydantic==2.12.5
+pydantic_settings==2.13.1
+python_docx==1.2.0
