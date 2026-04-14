@@ -56,21 +56,20 @@ export default function VendorForm({ open, onClose, onSubmit, initialValues }: P
       <Form
         form={form}
         layout="vertical"
-        requiredMark="optional"
       >
-        <Form.Item name="vendor_name" label="廠商名稱" rules={[{ required: true }]}>
+        <Form.Item name="vendor_name" label="廠商名稱" >
           <Input placeholder="例：○○設計有限公司" />
         </Form.Item>
 
-        <Form.Item name="services" label="服務項目" rules={[{ required: true }]}>
+        <Form.Item name="services" label="服務項目" >
           <Input placeholder="例：網頁設計, 平面設計（逗號分隔）" />
         </Form.Item>
 
-        <Form.Item name="contact_name" label="聯絡人" rules={[{ required: true }]}>
+        <Form.Item name="contact_name" label="聯絡人">
           <Input />
         </Form.Item>
 
-        <Form.Item name="contact_phone" label="電話" rules={[{ required: true }]}>
+        <Form.Item name="contact_phone" label="電話" >
           <Input />
         </Form.Item>
 

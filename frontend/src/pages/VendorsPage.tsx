@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import {
   Button, Table, Space, Tabs, Typography,
-  Upload, message, Tag, Popconfirm,
+  Upload, message, Tag, Popconfirm, Tooltip,
 } from "antd";
 import {
   PlusOutlined, UploadOutlined, RobotOutlined,
@@ -85,34 +85,71 @@ export default function VendorsPage() {
     return false;
   };
 
+  const MAX_TAGS = 4;
+
   const columns: ColumnsType<Vendor> = [
-    { title: "廠商名稱", dataIndex: "vendor_name", key: "vendor_name", fixed: "left", width: 160 },
     {
-      title: "服務項目", dataIndex: "services", key: "services",
-      render: (v: string) => v?.split(",").map((s) => (
-        <Tag key={s.trim()} color="blue">{s.trim()}</Tag>
-      )),
+      title: "廠商名稱", dataIndex: "vendor_name", key: "vendor_name",
+      fixed: "left", width: 150, ellipsis: { showTitle: true },
     },
-    { title: "聯絡人",  dataIndex: "contact_name",  key: "contact_name",  width: 100 },
-    { title: "電話",    dataIndex: "contact_phone",  key: "contact_phone", width: 130 },
-    { title: "Email",   dataIndex: "contact_email",  key: "contact_email", width: 180 },
     {
-      title: "細節說明", dataIndex: "details", key: "details", width: 200,
+      title: "服務項目", dataIndex: "services", key: "services", width: 230,
       render: (v: string) => {
         if (!v) return "-";
-        return v.startsWith("http")
-          ? <a href={v} target="_blank" rel="noreferrer">{v}</a>
-          : <span>{v}</span>;
+        const tags = v.split(",").map((s) => s.trim()).filter(Boolean);
+        const shown = tags.slice(0, MAX_TAGS);
+        const hidden = tags.slice(MAX_TAGS);
+        return (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+            {shown.map((s) => (
+              <Tag key={s} color="blue" style={{ margin: 0, maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s}</Tag>
+            ))}
+            {hidden.length > 0 && (
+              <Tooltip title={hidden.join("、")}>
+                <Tag style={{ margin: 0, cursor: "pointer" }}>+{hidden.length} 項</Tag>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
+    },
+    { title: "聯絡人",  dataIndex: "contact_name",  key: "contact_name",  width: 90,  ellipsis: { showTitle: true } },
+    { title: "電話",    dataIndex: "contact_phone",  key: "contact_phone", width: 130 },
+    { title: "Email",   dataIndex: "contact_email",  key: "contact_email", width: 180, ellipsis: { showTitle: true } },
+    {
+      title: "細節說明", dataIndex: "details", key: "details", width: 250,
+      render: (v: string) => {
+        if (!v) return "-";
+        const parts = v.split(/(https?:\/\/[^\s]+)/g);
+        const rendered = parts.map((part, i) =>
+          /^https?:\/\//.test(part)
+            ? <a key={i} href={part} target="_blank" rel="noreferrer">{part}</a>
+            : <span key={i}>{part}</span>
+        );
+        return (
+          <Tooltip title={v}>
+            <div style={{ overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical" }}>
+              {rendered}
+            </div>
+          </Tooltip>
+        );
       },
     },
     {
-      title: "備註", dataIndex: "notes", key: "notes", width: 200,
-      render: (v: string) => v
-        ? <span style={{ whiteSpace: "pre-wrap" }}>{v}</span>
-        : "-",
+      title: "備註", dataIndex: "notes", key: "notes", width: 190,
+      render: (v: string) => {
+        if (!v) return "-";
+        return (
+          <Tooltip title={v}>
+            <div style={{ overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", whiteSpace: "pre-wrap" }}>
+              {v}
+            </div>
+          </Tooltip>
+        );
+      },
     },
     {
-      title: "操作", key: "action", fixed: "right", width: 140,
+      title: "操作", key: "action", fixed: "right", width: 120,
       render: (_, record) => (
         <Space>
           <Button size="small" onClick={() => openEdit(record)}>編輯</Button>
@@ -139,11 +176,12 @@ export default function VendorsPage() {
             </Upload>
           </Space>
           <Table
+            className="vendors-table"
             columns={columns}
             dataSource={vendors}
             rowKey="Id"
             loading={loading}
-            scroll={{ x: 1300 }}
+            scroll={{ x: 1340 }}
             size="middle"
           />
         </Space>
@@ -160,6 +198,11 @@ export default function VendorsPage() {
 
   return (
     <div style={{ padding: 24 }}>
+      <style>{`
+        .vendors-table .ant-table-cell {
+          vertical-align: top !important;
+        }
+      `}</style>
       <Title level={3}>廠商管理</Title>
       <Tabs items={tabItems} />
       <VendorForm
