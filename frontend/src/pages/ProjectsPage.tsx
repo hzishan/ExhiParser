@@ -141,7 +141,7 @@ export default function ProjectsPage() {
     {
       key: "ai",
       label: <span><RobotOutlined /> AI 文件解析</span>,
-      children: <DocParser mode="projects" />,
+      children: <DocParser mode="projects" onImportDone={fetchProjects} />,
     },
   ];
 

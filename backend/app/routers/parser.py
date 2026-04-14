@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
+from fastapi.responses import StreamingResponse
 from ..services.ai_parser_service import AIParserService, get_ai_parser_service
 from ..services.vendor_service import VendorService, get_vendor_service
 from ..services.project_service import ProjectService, get_project_service
@@ -13,7 +14,7 @@ ALLOWED_TYPES = {
     "image/png", "image/jpeg", "image/webp", "image/gif",
     "text/plain",
 }
-MAX_SIZE = 20 * 1024 * 1024  # 20 MB
+MAX_SIZE = 100 * 1024 * 1024  # 100 MB
 
 
 def _validate_file(file: UploadFile) -> None:
@@ -32,6 +33,23 @@ async def parse_vendor_file(
     if len(content) > MAX_SIZE:
         raise HTTPException(status_code=413, detail="檔案超過 20MB 限制")
     return await ai.parse_vendors(file.filename, content)
+
+
+@router.post("/vendors/stream")
+async def parse_vendor_file_stream(
+    file: UploadFile = File(...),
+    ai: AIParserService = Depends(get_ai_parser_service),
+):
+    """SSE 串流版本：逐步回傳解析進度，最後回傳完整結果"""
+    _validate_file(file)
+    content = await file.read()
+    if len(content) > MAX_SIZE:
+        raise HTTPException(status_code=413, detail="檔案超過 20MB 限制")
+    return StreamingResponse(
+        ai.parse_vendors_stream(file.filename, content),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.post("/vendors/confirm", status_code=201)

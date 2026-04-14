@@ -30,6 +30,9 @@ export const vendorApi = {
 
   searchByService: (keyword: string) =>
     http.get("/vendors/search/service", { params: { keyword } }),
+
+  searchByNames: (names: string[]) =>
+    http.post<Vendor[]>("/vendors/search/by-names", names),
 };
 
 // ── Projects ──────────────────────────────────────────────
@@ -56,11 +59,16 @@ export const projectApi = {
 
 // ── AI Parser ─────────────────────────────────────────────
 
+const httpParser = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1",
+  timeout: 600_000, // 10 min — image parsing can take a long time
+});
+
 export const parserApi = {
   parseVendorFile: (file: File) => {
     const form = new FormData();
     form.append("file", file);
-    return http.post<AIParseResult>("/parser/vendors", form, {
+    return httpParser.post<AIParseResult>("/parser/vendors", form, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
@@ -71,7 +79,7 @@ export const parserApi = {
   parseProjectFile: (file: File) => {
     const form = new FormData();
     form.append("file", file);
-    return http.post<import("../types/project").AIParseResult>("/parser/projects", form, {
+    return httpParser.post<import("../types/project").AIParseResult>("/parser/projects", form, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },

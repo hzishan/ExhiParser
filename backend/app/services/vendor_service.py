@@ -28,6 +28,14 @@ class VendorService(BaseService):
         where = f"(services,like,%{keyword}%)"
         return await self._client.list_records(self._table_id, where=where)
 
+    async def search_by_names(self, names: list[str]) -> list[dict]:
+        """依廠商名稱批次查詢（用於匯入前確認是否與現有資料重複）"""
+        if not names:
+            return []
+        where = "~or".join(f"(vendor_name,eq,{n})" for n in names)
+        result = await self._client.list_records(self._table_id, where=where, limit=500)
+        return result.get("list", [])
+
 
 # DI 用的工廠函式（FastAPI Depends）
 def get_vendor_service() -> VendorService:

@@ -154,7 +154,7 @@ export default function VendorsPage() {
       label: (
         <span><RobotOutlined /> AI 文件解析</span>
       ),
-      children: <DocParser mode="vendors" />,
+      children: <DocParser mode="vendors" onImportDone={fetchVendors} />,
     },
   ];
 

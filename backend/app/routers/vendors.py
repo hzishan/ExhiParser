@@ -58,3 +58,12 @@ async def search_by_service(
     svc: VendorService = Depends(get_vendor_service),
 ):
     return await svc.search_by_service(keyword)
+
+
+@router.post("/search/by-names")
+async def search_by_names(
+    names: list[str],
+    svc: VendorService = Depends(get_vendor_service),
+):
+    """批次依廠商名稱查詢現有記錄（供前端匯入前去重確認）"""
+    return await svc.search_by_names(names)
